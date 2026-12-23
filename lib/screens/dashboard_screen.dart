@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/mahasiswa.dart';
 import '../models/mata_kuliah.dart';
@@ -26,13 +26,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (!mounted || hasil == null) return;
 
-    setState(() {
-      if (data == null) {
-        widget.service.tambahMahasiswa(hasil);
-      } else {
-        widget.service.ubahMahasiswa(hasil);
-      }
-    });
+    if (data == null) {
+      await widget.service.tambahMahasiswa(hasil);
+    } else {
+      await widget.service.ubahMahasiswa(hasil);
+    }
+    if (!mounted) return;
+    setState(() {});
   }
 
   Future<void> _formMataKuliah([MataKuliah? data]) async {
@@ -42,13 +42,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (!mounted || hasil == null) return;
 
-    setState(() {
-      if (data == null) {
-        widget.service.tambahMataKuliah(hasil);
-      } else {
-        widget.service.ubahMataKuliah(hasil);
-      }
-    });
+    if (data == null) {
+      await widget.service.tambahMataKuliah(hasil);
+    } else {
+      await widget.service.ubahMataKuliah(hasil);
+    }
+    if (!mounted) return;
+    setState(() {});
   }
 
   Future<bool> _konfirmasiHapus(String nama) async {
@@ -74,12 +74,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _hapusMahasiswa(Mahasiswa data) async {
     if (!await _konfirmasiHapus(data.nama) || !mounted) return;
-    setState(() => widget.service.hapusMahasiswa(data.id));
+    await widget.service.hapusMahasiswa(data.id);
+    if (!mounted) return;
+    setState(() {});
   }
 
   Future<void> _hapusMataKuliah(MataKuliah data) async {
     if (!await _konfirmasiHapus(data.namaMk) || !mounted) return;
-    setState(() => widget.service.hapusMataKuliah(data.id));
+    await widget.service.hapusMataKuliah(data.id);
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
@@ -154,8 +158,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _daftarMahasiswa() {
     final data = widget.service.mahasiswa;
-    if (data.isEmpty)
+    if (data.isEmpty) {
       return const Center(child: Text('Belum ada data mahasiswa.'));
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
@@ -207,8 +212,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _daftarMataKuliah() {
     final data = widget.service.mataKuliah;
-    if (data.isEmpty)
+    if (data.isEmpty) {
       return const Center(child: Text('Belum ada data mata kuliah.'));
+    }
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
