@@ -1,83 +1,55 @@
 import '../models/mahasiswa.dart';
 import '../models/mata_kuliah.dart';
+import 'database_helper.dart';
 
+/// Layanan akademik yang menyimpan data lewat [DatabaseHelper].
+///
+/// Daftar disimpan di memori sebagai cache supaya layar bisa membacanya
+/// secara sinkron, sedangkan setiap perubahan langsung ditulis ke SQLite.
 class AkademikService {
-  int _idMahasiswa = 4;
-  int _idMataKuliah = 3;
+  final DatabaseHelper _dbHelper;
+  List<Mahasiswa> _mahasiswa = [];
+  List<MataKuliah> _mataKuliah = [];
 
-  final List<Mahasiswa> _mahasiswa = [
-    const Mahasiswa(
-      id: 'm1',
-      nama: 'Rina Amelia',
-      nim: '2023001',
-      semester: 5,
-      programStudi: 'Sistem Informasi',
-    ),
-    const Mahasiswa(
-      id: 'm2',
-      nama: 'Budi Santoso',
-      nim: '2023002',
-      semester: 5,
-      programStudi: 'Sistem Informasi',
-    ),
-    const Mahasiswa(
-      id: 'm3',
-      nama: 'Siti Rahma',
-      nim: '2024003',
-      semester: 3,
-      programStudi: 'Sistem Informasi',
-    ),
-  ];
-
-  final List<MataKuliah> _mataKuliah = [
-    const MataKuliah(
-      id: 'mk1',
-      kode: 'SIF65005',
-      namaMk: 'Pemrograman Mobile',
-      sks: 4,
-      semester: 5,
-    ),
-    const MataKuliah(
-      id: 'mk2',
-      kode: 'SIF65002',
-      namaMk: 'Rekayasa Perangkat Lunak',
-      sks: 3,
-      semester: 5,
-    ),
-  ];
+  AkademikService({DatabaseHelper? dbHelper})
+      : _dbHelper = dbHelper ?? DatabaseHelper.instance;
 
   List<Mahasiswa> get mahasiswa => List.unmodifiable(_mahasiswa);
   List<MataKuliah> get mataKuliah => List.unmodifiable(_mataKuliah);
 
-  void tambahMahasiswa(Mahasiswa data) {
-    _mahasiswa.add(data.copyWith(id: 'm${_idMahasiswa++}'));
+  /// Membaca ulang seluruh data dari database.
+  Future<void> muat() async {
+    _mahasiswa = await _dbHelper.semuaMahasiswa();
+    _mataKuliah = await _dbHelper.semuaMataKuliah();
   }
 
-  void ubahMahasiswa(Mahasiswa data) {
-    final index = _mahasiswa.indexWhere((item) => item.id == data.id);
-    if (index == -1) throw StateError('Data mahasiswa tidak ditemukan.');
-    _mahasiswa[index] = data;
+  Future<void> tambahMahasiswa(Mahasiswa data) async {
+    await _dbHelper.tambahMahasiswa(data);
+    await muat();
   }
 
-  void hapusMahasiswa(String id) {
-    final index = _mahasiswa.indexWhere((item) => item.id == id);
-    if (index == -1) throw StateError('Data mahasiswa tidak ditemukan.');
-    _mahasiswa.removeAt(index);
+  Future<void> ubahMahasiswa(Mahasiswa data) async {
+    await _dbHelper.ubahMahasiswa(data);
+    await muat();
   }
 
-  void tambahMataKuliah(MataKuliah data) {
-    _mataKuliah.add(data.copyWith(id: 'mk${_idMataKuliah++}'));
+  Future<void> hapusMahasiswa(String id) async {
+    await _dbHelper.hapusMahasiswa(id);
+    await muat();
   }
 
-  void ubahMataKuliah(MataKuliah data) {
-    final index = _mataKuliah.indexWhere((item) => item.id == data.id);
-    if (index == -1) throw StateError('Data mata kuliah tidak ditemukan.');
-    _mataKuliah[index] = data;
+  Future<void> tambahMataKuliah(MataKuliah data) async {
+    await _dbHelper.tambahMataKuliah(data);
+    await muat();
   }
 
-  void hapusMataKuliah(String id) {
-    final index = _mataKuliah.indexWhere((item) => item.id == id);
-    if (index == -1) throw StateError('Data mata kuliah tidak ditemukan.');
-    _mataKuliah.removeAt(index);
+  Future<void> ubahMataKuliah(MataKuliah data) async {
+    await _dbHelper.ubahMataKuliah(data);
+    await muat();
+  }
+
+  Future<void> hapusMataKuliah(String id) async {
+    await _dbHelper.hapusMataKuliah(id);
+    await muat();
   }
 }
