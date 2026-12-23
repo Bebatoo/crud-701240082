@@ -1,14 +1,21 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'screens/dashboard_screen.dart';
 import 'services/akademik_service.dart';
 
-void main() {
-  runApp(const AplikasiAkademik());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final service = AkademikService();
+  await service.muat();
+
+  runApp(AplikasiAkademik(service: service));
 }
 
 class AplikasiAkademik extends StatelessWidget {
-  const AplikasiAkademik({super.key});
+  final AkademikService service;
+
+  const AplikasiAkademik({super.key, required this.service});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +30,7 @@ class AplikasiAkademik extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFFF7FAFA),
       ),
-      home: DashboardScreen(service: AkademikService()),
+      home: DashboardScreen(service: service),
     );
   }
 }
